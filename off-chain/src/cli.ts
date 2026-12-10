@@ -5,8 +5,8 @@ import { ADA } from "./datum.js";
 import {
   createPaymentIntentContractFromEnv,
   createWalletFromEnv,
-  DEPLOYMENT_FILE,
   type ChainEnv,
+  deploymentPath,
   loadDeployment,
   loadEnv,
   resolveNetwork,
@@ -42,13 +42,16 @@ async function printStatus(): Promise<void> {
     return;
   }
 
-  const deployment = loadDeployment();
-  if (deployment === null) {
+  const record = loadDeployment(deploymentPath(env.env));
+  if (record === null) {
     console.log("Environment ready. No Settings instance yet; launch one with:");
     console.log("  npx tsx src/cli.ts settings-init");
     return;
   }
-  const { settings, contract } = await createPaymentIntentContractFromEnv({ env: env.env, deployment });
+  const { settings, contract } = await createPaymentIntentContractFromEnv({
+    env: env.env,
+    deployment: record.settings,
+  });
   console.log(`Network:                 ${env.env.network}`);
   console.log(`Settings policy id:      ${settings.ref.policyId}`);
   console.log(`Settings address:        ${settings.ref.address}`);
@@ -85,14 +88,15 @@ function requireEnv(): ChainEnv {
 
 async function connect() {
   const env = requireEnv();
-  const deployment = loadDeployment();
-  if (deployment === null) {
+  const path = deploymentPath(env);
+  const record = loadDeployment(path);
+  if (record === null) {
     throw new Error(
-      `No Settings instance (${DEPLOYMENT_FILE} missing). Launch one first: ` +
+      `No Settings instance (${path} missing). Launch one first: ` +
         "npx tsx src/cli.ts settings-init",
     );
   }
-  return createPaymentIntentContractFromEnv({ env, deployment });
+  return createPaymentIntentContractFromEnv({ env, deployment: record.settings });
 }
 
 async function settingsInit(applyDelay: number): Promise<void> {
@@ -116,11 +120,26 @@ async function settingsInit(applyDelay: number): Promise<void> {
   await built.submit();
   const { txHash } = built;
   await waitForTx(provider, txHash, address);
-  saveDeployment(deployment);
+
+  const { contract, settings } = await createPaymentIntentContractFromEnv({ env, deployment });
+  const path = deploymentPath(env);
+  saveDeployment(
+    {
+      network: env.network,
+      settings: deployment,
+      settingsRef: settings.ref,
+      treasury: env.treasury ?? address,
+      paymentIntent: { policyId: contract.policyId, scriptAddress: contract.scriptAddress },
+      settingsTxHash: txHash,
+    },
+    path,
+  );
 
   console.log("Settings launched with pause_protocol = false.");
   console.log(`  tx: ${txHash}`);
-  console.log(`  saved to ${DEPLOYMENT_FILE}; payment intents are bound to it.`);
+  console.log(`  payment_intent policy id: ${contract.policyId}`);
+  console.log(`  payment_intent address:   ${contract.scriptAddress}`);
+  console.log(`  saved to ${path}`);
 }
 
 async function setPaused(paused: boolean): Promise<void> {

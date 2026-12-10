@@ -5,10 +5,10 @@ import {
   ADA,
   addressToData,
   assetUnit,
-  intentDatumToData,
   intentIdFromSeed,
   parseIntentDatum,
   type PaymentIntentDatum,
+  serializeIntentDatum,
 } from "./datum.js";
 
 const KEY = "cc".repeat(28);
@@ -25,7 +25,7 @@ const datum: PaymentIntentDatum = {
   deadline: 1_765_000_000_000,
 };
 
-const toCbor = (d: PaymentIntentDatum) => serializeData(intentDatumToData(d), "JSON");
+const toCbor = serializeIntentDatum;
 
 describe("intentIdFromSeed", () => {
   it("matches the on-chain vector (on-chain/lib/cobro/intent.test.ak)", () => {

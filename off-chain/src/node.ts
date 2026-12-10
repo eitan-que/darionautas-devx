@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 import { config as loadDotenv } from "dotenv";
 import {
@@ -161,22 +162,34 @@ export async function resolveNetwork(
 }
 
 /**
- * Where the Settings deployment is persisted. It names public chain data (a
- * seed UTxO and a key hash), so committing it is safe; it is per network, and
- * a reset devnet needs a fresh `just settings-init`.
+ * Public record of a COBRO deployment on one network: the Settings instance,
+ * the treasury and the resulting payment_intent policy id / script address.
+ * Everything in it is public chain data, so it is committed (except devnet,
+ * which resets) and read by the frontend. Written by `settings-init`.
  */
-export const DEPLOYMENT_FILE = "settings.json";
+export type DeploymentRecord = {
+  network: string;
+  settings: SettingsDeployment;
+  settingsRef: { policyId: string; tokenName: string; address: string };
+  treasury: string;
+  paymentIntent: { policyId: string; scriptAddress: string };
+  settingsTxHash: string;
+};
 
-export function loadDeployment(path = DEPLOYMENT_FILE): SettingsDeployment | null {
-  if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, "utf-8")) as SettingsDeployment;
+/** ../deployments/<network>.json, or devnet.json against a local devnet. */
+export function deploymentPath(env: ChainEnv): string {
+  const name = env.provider.kind === "yaci" ? "devnet" : env.network;
+  return resolve("..", "deployments", `${name}.json`);
 }
 
-export function saveDeployment(
-  deployment: SettingsDeployment,
-  path = DEPLOYMENT_FILE,
-): void {
-  writeFileSync(path, `${JSON.stringify(deployment, null, 2)}\n`);
+export function loadDeployment(path: string): DeploymentRecord | null {
+  if (!existsSync(path)) return null;
+  return JSON.parse(readFileSync(path, "utf-8")) as DeploymentRecord;
+}
+
+export function saveDeployment(record: DeploymentRecord, path: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`);
 }
 
 /**

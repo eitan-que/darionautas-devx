@@ -253,3 +253,8 @@ export class PaymentIntentContract {
     return undefined;
   }
 }
+
+/** The wallet's change address in bech32 (CIP-30 wallets report it as hex). */
+export async function walletChangeAddress(wallet: TxWallet, network: NetworkInput): Promise<string> {
+  return (await new TxBuilder({ network }).readPayer(wallet)).changeAddress;
+}

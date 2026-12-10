@@ -8,6 +8,7 @@ import {
   pubKeyAddress,
   scriptAddress,
   serializeAddressObj,
+  serializeData,
   type PubKeyAddress,
   type ScriptAddress,
 } from "@meshsdk/core";
@@ -86,6 +87,11 @@ export function intentDatumToData(datum: PaymentIntentDatum) {
     integer(datum.fee),
     integer(datum.deadline),
   ]);
+}
+
+/** CBOR hex of the datum, as it appears inline in the intent UTxO. */
+export function serializeIntentDatum(datum: PaymentIntentDatum): string {
+  return serializeData(intentDatumToData(datum), "JSON");
 }
 
 type JsonBytes = { bytes: string };
