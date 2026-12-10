@@ -1,7 +1,7 @@
 {
   "name": "cobro-off-chain",
   "version": "0.0.0",
-  "description": "Off-chain GiftCard + contracts-library Settings bindings for cobro — importable as a library",
+  "description": "COBRO crypto Payment Intents: MeshJS transaction builders + contracts-library Settings, importable as a library",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -27,7 +27,7 @@
     "prebuild": "npm run bundle-blueprint",
     "build": "tsc",
     "pretypecheck": "npm run bundle-blueprint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "prestart": "npm run bundle-blueprint",
     "start": "tsx src/cli.ts",
     "pretest": "npm run bundle-blueprint",
@@ -36,7 +36,8 @@
   "dependencies": {
     "@contracts-library/meshjs": "0.2.0",
     "@meshsdk/core": "2.0.1",
-    "dotenv": "^16.4.0"
+    "dotenv": "^16.4.0",
+    "@noble/hashes": "1.8.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -1,5 +1,5 @@
-# Off-chain component (MeshJS + contracts-library, beta) — GiftCard gated by
-# the Settings protocol's pause flag
+# Off-chain component (MeshJS + contracts-library, beta) — COBRO crypto Payment
+# Intents, gated by the contracts-library Settings protocol's pause flag
 # Part of cobro
 #
 # @meshsdk/core is pinned exactly in package.json, within the Mesh 2 peer
@@ -31,30 +31,35 @@ dev: _install
     npm run start
 
 # Launch the Settings instance (pause_protocol = false), owned by your wallet's
-# key, and save it to settings.json. Gift cards are bound to it. <delay> is the
-# minimum ms between proposing a change and applying it.
+# key, and save it to settings.json. Payment intents are bound to it. <delay> is
+# the minimum ms between proposing a change and applying it.
 settings-init delay="0": _install
     npx tsx src/cli.ts settings-init {{delay}}
 
-# Pause the protocol: propose pause_protocol = true, then apply it.
+# Pause the protocol: no intent can be created or paid (cancelling still works).
 pause: _install
     npx tsx src/cli.ts pause
 
-# Unpause the protocol: propose pause_protocol = false, then apply it.
+# Unpause the protocol.
 unpause: _install
     npx tsx src/cli.ts unpause
 
-# Create a gift card: mint a token and lock <lovelace> at the script address.
-# Submits to the local devnet if one is running (INDEXER_URL in ../.env), else
-# to Demeter (needs DEMETER_API_KEY). Needs MNEMONIC either way — see
-# .env.example.
-create token lovelace: _install
-    npx tsx src/cli.ts create {{token}} {{lovelace}}
+# Create an ADA payment intent for <lovelace>, open for <minutes>, paid to and
+# owned by this wallet (operator demo). Submits to the local devnet if one is
+# running (INDEXER_URL in ../.env), else to Demeter (needs DEMETER_API_KEY).
+create lovelace minutes fee="0": _install
+    npx tsx src/cli.ts create {{lovelace}} {{minutes}} {{fee}}
 
-# Redeem the gift card produced by the create transaction <txhash>. Fails while
-# the protocol is paused.
-redeem txhash: _install
-    npx tsx src/cli.ts redeem {{txhash}}
+# Pay an open payment intent from this wallet.
+pay intent_id: _install
+    npx tsx src/cli.ts pay {{intent_id}}
+
+# Cancel an open payment intent owned by this wallet.
+cancel intent_id: _install
+    npx tsx src/cli.ts cancel {{intent_id}}
+
+typecheck: _install
+    @npm run --silent typecheck
 
 clean:
     @rm -rf node_modules dist

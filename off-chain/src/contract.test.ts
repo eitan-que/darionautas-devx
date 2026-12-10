@@ -1,73 +1,82 @@
+import { pubKeyAddress, serializeAddressObj } from "@meshsdk/core";
 import { describe, expect, it } from "vitest";
 
+import { hasBundledBlueprint } from "./blueprint.js";
 import {
-  getBundledValidators,
-  GiftCardContract,
-  hasBundledBlueprint,
-  type SettingsRef,
+  type CreateIntentParams,
+  MIN_ADA_SETTLEMENT,
+  PaymentIntentContract,
+  validateIntentParams,
 } from "./contract.js";
+import { ADA } from "./datum.js";
 import { settingsRefFor } from "./settings.js";
 
-// The blueprint is bundled before tests run (the npm "pretest" hook calls
-// scripts/bundle-blueprint.mjs), so these run only once the on-chain component
-// has been built. They need no wallet or network — script parameterisation and
-// address derivation are pure.
+// Offline tests: parameter application and address derivation are pure, so
+// they need no wallet or network. They run once the blueprint is bundled
+// (`just build` from the repository root).
 const bundled = hasBundledBlueprint();
+const treasury = serializeAddressObj(pubKeyAddress("bb".repeat(28)), 0);
 
-// A throwaway seed UTxO — script derivation is pure, so any well-formed
-// reference works for an offline test.
-const SEED_UTXO = {
-  txHash: "0000000000000000000000000000000000000000000000000000000000000000",
-  outputIndex: 0,
-};
-
-function settingsRef(outputIndex: number): SettingsRef {
+function settings(outputIndex: number) {
   return settingsRefFor(
     {
-      seedUtxo: { ...SEED_UTXO, outputIndex },
-      authKeyHash: "00000000000000000000000000000000000000000000000000000000",
+      seedUtxo: { txHash: "00".repeat(32), outputIndex },
+      authKeyHash: "00".repeat(28),
       applyDelay: 0,
     },
     0,
   );
 }
 
-function offlineContract(settings: SettingsRef): GiftCardContract {
-  return new GiftCardContract({
-    // Pure derivation does not touch these; cast for the offline test.
+function offline(outputIndex = 0, treasuryAddress = treasury) {
+  return new PaymentIntentContract({
     provider: undefined as never,
-    wallet: undefined as never,
-    network: "preview",
-    settings,
+    network: "preprod",
+    networkId: 0,
+    settings: settings(outputIndex),
+    treasury: treasuryAddress,
   });
 }
 
-describe("GiftCard off-chain", () => {
-  it.runIf(bundled)("bundles both validators from the blueprint", () => {
-    const { giftCard, redeem } = getBundledValidators();
-    expect(giftCard.length).toBeGreaterThan(0);
-    expect(redeem.length).toBeGreaterThan(0);
+const NOW = 1_700_000_000_000;
+const valid: CreateIntentParams = {
+  owner: { kind: "key", hash: "ee".repeat(28) },
+  recipient: treasury,
+  asset: ADA,
+  amount: 10_000_000n,
+  fee: 0n,
+  deadline: NOW + 60_000,
+};
+
+describe("PaymentIntentContract (offline)", () => {
+  it.runIf(bundled)("derives one policy id that is also the script address hash", () => {
+    const contract = offline();
+    expect(contract.policyId).toMatch(/^[0-9a-f]{56}$/);
+    expect(contract.scriptAddress.startsWith("addr_test")).toBe(true);
   });
 
-  it.runIf(bundled)(
-    "derives a policy id and redeem address from the bundled blueprint",
-    () => {
-      const scripts = offlineContract(settingsRef(0)).getScripts("hello world", SEED_UTXO);
+  it.runIf(bundled)("binds the script to the Settings instance and treasury", () => {
+    const base = offline(0);
+    expect(offline(1).policyId).not.toBe(base.policyId);
+    const otherTreasury = serializeAddressObj(pubKeyAddress("cc".repeat(28)), 0);
+    expect(offline(0, otherTreasury).policyId).not.toBe(base.policyId);
+    expect(offline(0).policyId).toBe(base.policyId);
+  });
+});
 
-      // Policy id is a 28-byte blake2b-224 hash → 56 hex chars.
-      expect(scripts.policyId).toMatch(/^[0-9a-f]{56}$/);
-      // Preview/preprod script addresses are bech32 with the `addr_test` HRP.
-      expect(scripts.redeemAddress.startsWith("addr_test")).toBe(true);
-      // The asset unit is policy id + hex token name ("hello world").
-      expect(scripts.unit).toBe(scripts.policyId + "68656c6c6f20776f726c64");
-    },
-  );
+describe("validateIntentParams", () => {
+  it("accepts a well-formed intent", () => {
+    expect(() => validateIntentParams(valid, NOW)).not.toThrow();
+  });
 
-  it.runIf(bundled)("binds the redeem address to the Settings instance", () => {
-    const a = offlineContract(settingsRef(0)).getScripts("hello world", SEED_UTXO);
-    const b = offlineContract(settingsRef(1)).getScripts("hello world", SEED_UTXO);
-    // Same mint policy, different redeem script: the settings are a parameter.
-    expect(b.policyId).toBe(a.policyId);
-    expect(b.redeemAddress).not.toBe(a.redeemAddress);
+  it.each([
+    ["zero amount", { amount: 0n }],
+    ["negative fee", { fee: -1n }],
+    ["past deadline", { deadline: NOW }],
+    ["ADA with an asset name", { asset: { policyId: "", assetName: "aa" } }],
+    ["malformed policy id", { asset: { policyId: "abc", assetName: "" } }],
+    ["ADA fee below the settlement minimum", { fee: MIN_ADA_SETTLEMENT - 1n }],
+  ])("rejects %s", (_name, patch) => {
+    expect(() => validateIntentParams({ ...valid, ...patch }, NOW)).toThrow(RangeError);
   });
 });

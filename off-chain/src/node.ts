@@ -9,7 +9,7 @@ import {
   YaciProvider,
 } from "@meshsdk/core";
 
-import { GiftCardContract } from "./contract.js";
+import { PaymentIntentContract } from "./contract.js";
 import { chainTime, ProtocolSettings, type SettingsDeployment } from "./settings.js";
 
 // Node-only helpers: reading configuration from the environment, persisting the
@@ -34,21 +34,23 @@ const demeterUrl = (network: Network, apiKey: string) =>
 //     needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
 //   • INDEXER_URL absent → Demeter's Blockfrost-compatible API, which needs
 //     DEMETER_API_KEY.
-export type ChainProvider = BlockfrostProvider | YaciProvider;
+export type MeshProvider = BlockfrostProvider | YaciProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
   | { kind: "blockfrost"; url: string };
 
-export type GiftCardEnv = {
+export type ChainEnv = {
   network: Network;
   networkId: 0 | 1;
   provider: ProviderConfig;
   mnemonic: string[];
+  /** Bech32 address receiving COBRO fees; undefined means the wallet's own. */
+  treasury?: string;
 };
 
 export type EnvResult =
-  | { ok: true; env: GiftCardEnv }
+  | { ok: true; env: ChainEnv }
   | { ok: false; missing: string[] };
 
 /**
@@ -60,7 +62,7 @@ export type EnvResult =
  * Connecting to a local devnet (INDEXER_URL set): requires MNEMONIC.
  * Connecting to Demeter (INDEXER_URL absent): requires DEMETER_API_KEY and
  * MNEMONIC. CARDANO_NETWORK is optional (preview | preprod | mainnet;
- * default preview).
+ * default preprod).
  */
 export function loadEnv(
   envFiles = ["../.env", ".env.local", ".env"],
@@ -69,7 +71,7 @@ export function loadEnv(
     if (existsSync(path)) loadDotenv({ path, override: false });
   }
 
-  const network = (process.env.CARDANO_NETWORK ?? "preview") as Network;
+  const network = (process.env.CARDANO_NETWORK ?? "preprod") as Network;
   const mnemonicRaw = process.env.MNEMONIC ?? "";
   const indexerUrl = (process.env.INDEXER_URL ?? "").trim();
 
@@ -87,7 +89,7 @@ export function loadEnv(
     if (!apiKey) missing.push("DEMETER_API_KEY (or start a local devnet: INDEXER_URL)");
     provider = {
       kind: "blockfrost",
-      url: demeterUrl(network in NETWORK_IDS ? network : "preview", apiKey),
+      url: demeterUrl(network in NETWORK_IDS ? network : "preprod", apiKey),
     };
   }
 
@@ -102,12 +104,13 @@ export function loadEnv(
       networkId: NETWORK_IDS[network],
       provider,
       mnemonic: mnemonicRaw.trim().split(/\s+/),
+      treasury: (process.env.COBRO_TREASURY_ADDRESS ?? "").trim() || undefined,
     },
   };
 }
 
 /** Construct the chain provider described by the resolved environment. */
-export function createProvider(config: ProviderConfig): ChainProvider {
+export function createProvider(config: ProviderConfig): MeshProvider {
   if (config.kind === "yaci") {
     // Two-arg form wires up the faucet/topup admin API when available.
     return config.adminUrl
@@ -126,8 +129,8 @@ export function createProvider(config: ProviderConfig): ChainProvider {
  * the latest block's time and slot.
  */
 export async function resolveNetwork(
-  env: GiftCardEnv,
-  provider: ChainProvider,
+  env: ChainEnv,
+  provider: MeshProvider,
 ): Promise<NetworkInput> {
   if (env.provider.kind !== "yaci") return env.network;
 
@@ -180,9 +183,9 @@ export function saveDeployment(
  * Wire up a provider (Yaci devnet or Demeter, per the environment) and a
  * mnemonic-backed MeshWallet. The wallet is initialized and ready to use.
  */
-export async function createWalletFromEnv(env: GiftCardEnv): Promise<{
+export async function createWalletFromEnv(env: ChainEnv): Promise<{
   wallet: MeshWallet;
-  provider: ChainProvider;
+  provider: MeshProvider;
 }> {
   // The wallet and the contracts share this one provider object on purpose:
   // MeshWallet reads its UTxOs through the provider's shared cache (kept for
@@ -201,28 +204,30 @@ export async function createWalletFromEnv(env: GiftCardEnv): Promise<{
 
 /**
  * Wire up the provider, the wallet, the Settings instance in `deployment`, and
- * a GiftCardContract gated by it. Backend convenience; a frontend constructs
- * ProtocolSettings / GiftCardContract directly with its own wallet.
+ * the PaymentIntentContract bound to it. Backend and CLI convenience; a
+ * frontend constructs ProtocolSettings / PaymentIntentContract directly with a
+ * CIP-30 wallet.
  */
-export async function createGiftCardContractFromEnv(options: {
-  env: GiftCardEnv;
+export async function createPaymentIntentContractFromEnv(options: {
+  env: ChainEnv;
   deployment: SettingsDeployment;
 }): Promise<{
-  contract: GiftCardContract;
+  contract: PaymentIntentContract;
   settings: ProtocolSettings;
   wallet: MeshWallet;
-  provider: ChainProvider;
+  provider: MeshProvider;
 }> {
   const { env, deployment } = options;
   const { wallet, provider } = await createWalletFromEnv(env);
   const network = await resolveNetwork(env, provider);
 
   const settings = new ProtocolSettings({ provider, wallet, network, deployment });
-  const contract = new GiftCardContract({
+  const contract = new PaymentIntentContract({
     provider,
     network,
-    wallet,
+    networkId: env.networkId,
     settings: settings.ref,
+    treasury: env.treasury ?? (await wallet.getChangeAddress()),
   });
 
   return { contract, settings, wallet, provider };
@@ -238,7 +243,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * see a stale wallet.
  */
 export async function waitForTx(
-  provider: ChainProvider,
+  provider: MeshProvider,
   txHash: string,
   address?: string,
   timeoutMs = 180_000,
@@ -265,7 +270,7 @@ export async function waitForTx(
  * validity range starting there is accepted.
  */
 export async function waitUntil(
-  provider: ChainProvider,
+  provider: MeshProvider,
   time: number,
   timeoutMs = 600_000,
 ): Promise<void> {
@@ -287,7 +292,7 @@ export async function waitUntil(
  * `ada` is the amount in **ADA** (Yaci's topup unit), not lovelace.
  */
 export async function topupOnDevnet(
-  provider: ChainProvider,
+  provider: MeshProvider,
   address: string,
   ada: string,
 ): Promise<boolean> {
