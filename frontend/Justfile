@@ -1,0 +1,38 @@
+# Frontend + backend component (Next.js) — COBRO web app and HTTP API.
+# Part of cobro. Reads the root .env seam (next.config.ts) and the public
+# deployment record ../deployments/<network>.json. Depends on the off-chain
+# library (file:../off-chain), so build that first (the root Justfile does).
+
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+build: _install
+    @npm run --silent build
+
+# Unit and service tests: domain logic, and the intents service on an
+# in-memory PostgreSQL (PGlite) with a fake chain. No network, no credentials.
+test: _install
+    @npm run --silent test
+
+lint: _install
+    @npx eslint .
+
+typecheck: _install
+    @npm run --silent typecheck
+
+format: _install
+    @npm run --silent format
+
+format-check: _install
+    @npm run --silent format:check
+
+# Development server on http://localhost:3000 (hot reload).
+dev: _install
+    @npm run --silent dev
+
+# Production server on http://localhost:3000; run `build` first.
+start: _install
+    @npm run --silent start
+
+clean:
+    rm -rf .next node_modules .data

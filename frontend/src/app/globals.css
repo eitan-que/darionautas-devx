@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/*
+ * COBRO design tokens (docs/design/README.md). Components use these names,
+ * never raw hex values. One accent (brand) is reserved for primary actions and
+ * focus; cyan appears only in the node motif.
+ */
+@theme {
+  --color-navy: #07152d;
+  --color-navy-soft: #10264a;
+  --color-brand: #2a6df5;
+  --color-brand-pressed: #1d58d6;
+  --color-brand-tint: #e8f0fe;
+  --color-cyan: #5cc8ff;
+  --color-canvas: #f4f7fc;
+  --color-surface: #ffffff;
+  --color-ink: #101828;
+  --color-muted: #667085;
+  --color-line: #e4eaf2;
+  --color-line-strong: #c9d3e1;
+  --color-success: #0b7a53;
+  --color-success-tint: #e6f4ee;
+  --color-warning: #9a5b00;
+  --color-warning-tint: #fdf3e1;
+  --color-danger: #b42318;
+  --color-danger-tint: #fdecea;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 12px;
+  --radius-card: 16px;
+
+  --shadow-raised: 0 1px 2px rgb(7 21 45 / 0.04), 0 4px 12px rgb(7 21 45 / 0.06);
+  --shadow-floating: 0 0 0 1px rgb(7 21 45 / 0.03), 0 8px 24px rgb(7 21 45 / 0.1);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-brand-tint);
+    color: var(--color-navy);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+    caret-color: var(--color-brand);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Route diagram: a short dash travels the live route, then rests. */
+.route-pulse {
+  stroke-dasharray: 0.12 0.88;
+  stroke-dashoffset: 0.12;
+  animation: route-travel 3.2s var(--ease-out) infinite;
+}
+
+.route-pulse-late {
+  animation-delay: 0.9s;
+}
+
+@keyframes route-travel {
+  0% {
+    stroke-dashoffset: 0.12;
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: -0.88;
+    opacity: 1;
+  }
+  46%,
+  100% {
+    stroke-dashoffset: -0.88;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Node field: the brand's dot-and-link motif, faded towards the content. */
+.node-field {
+  background-image: radial-gradient(circle at center, rgb(42 109 245 / 0.18) 1.2px, transparent 1.6px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(115deg, transparent 35%, black 75%);
+}
