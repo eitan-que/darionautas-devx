@@ -28,24 +28,59 @@ test-off-chain:
     @echo '{{BOLD + CYAN}}▶ off-chain · testing · MeshJS{{NORMAL}}'
     @just -f off-chain/Justfile test
 
+# --- Frontend + backend (Next.js) ---
+build-frontend:
+    @echo '{{BOLD + CYAN}}▶ frontend · building · Next.js{{NORMAL}}'
+    @just -f frontend/Justfile build
+
+test-frontend:
+    @echo '{{BOLD + CYAN}}▶ frontend · testing · Next.js{{NORMAL}}'
+    @just -f frontend/Justfile test
+
+# Run the web app against the configured network (preprod by default). Needs a
+# chain provider key in frontend/.env.local; see README "Run against preprod".
+frontend: build-on-chain build-off-chain
+    @just -f frontend/Justfile dev
+
 # --- Devnet (Yaci DevKit) ---
 test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
 # --- Aggregate tasks ---
-build: build-on-chain build-off-chain
+build: build-on-chain build-off-chain build-frontend
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'
 
 # Build the blueprint first (consumers read ../blueprint/plutus.json), then run
 # each component's tests in role order. A fullstack `protocol` component is the
 # blueprint producer, so it builds and tests first.
-test: build-on-chain test-on-chain test-off-chain test-integration
+test: build-on-chain test-on-chain build-off-chain test-off-chain test-frontend test-integration
     @echo '{{BOLD + BLACK + BG_GREEN}}  ✓  All tests passed  {{NORMAL}}'
+
+# --- Quality ---
+install:
+    @just -f off-chain/Justfile _install
+    @just -f frontend/Justfile _install
+
+lint:
+    @just -f frontend/Justfile lint
+
+typecheck: build-on-chain
+    @just -f off-chain/Justfile typecheck
+    @just -f frontend/Justfile typecheck
+
+format:
+    cd on-chain && aiken fmt
+    @just -f frontend/Justfile format
+
+format-check:
+    cd on-chain && aiken fmt --check
+    @just -f frontend/Justfile format-check
 
 clean:
     just -f on-chain/Justfile clean
     just -f off-chain/Justfile clean
     just -f devnet/Justfile clean
+    just -f frontend/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'

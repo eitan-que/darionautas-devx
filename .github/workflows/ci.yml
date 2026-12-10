@@ -1,0 +1,53 @@
+# Checks every pull request and every push to main. No deployment happens here:
+# preprod deployments are run by hand (README, "Deploy to preprod").
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  AIKEN_VERSION: v1.1.24
+
+jobs:
+  checks:
+    name: Build, test, lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: extractions/setup-just@v4
+      - name: Install Aiken
+        run: .github/scripts/install-aiken.sh
+      - run: just install
+      - run: just build
+      - run: just test
+      - run: just lint
+      - run: just typecheck
+      - run: just format-check
+
+  devnet:
+    name: End-to-end on a Yaci devnet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: extractions/setup-just@v4
+      - name: Install Aiken
+        run: .github/scripts/install-aiken.sh
+      - name: Install Yaci DevKit
+        run: npm install -g @bloxbean/yaci-devkit
+      # Fails (instead of skipping) if the devnet cannot start, so a green run
+      # means the create → pay → cancel → pause flow really ran on a chain.
+      - name: Devnet end-to-end
+        env:
+          CARDANO_INIT_REQUIRE_DEVNET: "1"
+        run: just build-on-chain build-off-chain test-integration
