@@ -134,8 +134,10 @@ Cancelling does **not** check Settings, so a pause can never lock deposits.
   off-chain layer should only accept key-based recipient addresses until this
   is decided (owner: Lucas).
 - **Fee policy is off-chain.** The validator enforces that the fee in the
-  datum is paid, not that it matches COBRO's pricing. The backend decides the
-  fee and only lists intents it created.
+  datum is paid, not that it matches COBRO's pricing. The owner's wallet builds
+  the Create transaction; the backend refuses to register (so never lists or
+  shows a checkout for) an intent whose fee is below COBRO's fee
+  (`docs/decisions/0005-fee-policy.md`).
 - **FX.** On-chain amounts are in the asset's base units. Quoting a fiat
   reference amount in ADA needs a price source that has not been chosen yet
   (see `docs/decisions/0004-crypto-amounts-and-fx.md`).

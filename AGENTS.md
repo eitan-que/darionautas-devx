@@ -30,6 +30,9 @@ cobro/
 ├── on-chain/                   # Aiken — validators / smart-contract logic (produces the blueprint)
 ├── off-chain/                  # MeshJS — transaction building & submission
 ├── devnet/                     # Yaci DevKit — local throwaway chain
+├── frontend/                   # Next.js — COBRO web app and HTTP API (consumes off-chain)
+├── deployments/                # Public deployment records per network (from settings-init)
+├── docs/                       # Product, architecture, ADRs, API, integrations, design
 ├── blueprint/                  # CIP-57 Plutus blueprint (plutus.json lands here after on-chain build)
 ├── spec/                       # Protocol specification (plain Markdown, not executed)
 └── README.md
@@ -71,11 +74,73 @@ A local throwaway chain for development and integration tests. Its `dev` is a **
 
 `spec/` holds the protocol's specification as plain Markdown: actors, assets, validators, transactions and invariants. It is the statement of intent the code is reviewed against. **Read the relevant spec before changing a validator or transaction, and update it in the same change.** If the code and the spec disagree, flag it rather than silently picking one.
 
-## The worked example
+## The protocol: COBRO payment intents
 
-Every generated project ships the **same** worked example — a **gift card**: a one-shot minting policy that mints a unique token gated by a specific UTxO, plus a `redeem` validator that releases a locked gift when the token is burned. On- and off-chain sides share the same parameter ABI through the blueprint, which is why the project builds and its tests pass out of the box. Use it as the template for real logic; replace it, don't accrete around it. Its human-readable specification, when present, is under [`spec/`](spec/).
+The gift-card example cardano-init ships was replaced by COBRO's own protocol
+(see `spec/payment-intent.md`): the `payment_intent` multi-validator mints one
+NFT per payment link, locks it with the link's terms, and lets anyone pay it
+(recipient and treasury outputs tagged with the intent id) or the owner cancel
+it. It reads the contracts-library Settings UTxO as a reference input and
+refuses to create or pay intents while `pause_protocol` is `True`; cancel works
+while paused.
 
-This project was generated with `--contracts-library` (**beta**): the `redeem` validator also reads a Settings UTxO from the [contracts-library](https://github.com/input-output-hk/contracts-library) as a reference input and refuses to release a gift card while its `pause_protocol` flag is `True`. On-chain it uses the `input-output-hk/contracts-library-aiken` package; off-chain it drives Settings through `@contracts-library/meshjs` (`just settings-init`, `just pause`, `just unpause` in `off-chain/`). The Settings validator is **not** in `blueprint/plutus.json`: it ships precompiled in `@contracts-library/meshjs`, so don't look for it in (or add it to) the on-chain component. Another off-chain tool could read this blueprint, but it would have to compile Settings from `contracts-library-aiken` and write the Settings and gift-card transactions itself. The library is pre-release and not audited; keep the Aiken and npm package versions pinned and bump them together, and expect breaking changes between v0.x releases.
+This project was generated with `--contracts-library` (**beta**). On-chain it
+uses `input-output-hk/contracts-library-aiken` (Settings reading, authorization);
+off-chain it drives Settings through `@contracts-library/meshjs` (`just
+settings-init`, `just pause`, `just unpause` in `off-chain/`). The Settings
+validator is **not** in `blueprint/plutus.json`: it ships precompiled in
+`@contracts-library/meshjs`. The library is pre-release and not audited; keep the
+Aiken and npm package versions pinned and bump them together.
+
+## COBRO additions to the stack
+
+| Role | Tool | Directory | Owner |
+| --- | --- | --- | --- |
+| Web app + HTTP API | Next.js 16, React 19, Tailwind 4, Drizzle + PGlite | `frontend/` | Eitan (UI), Jose (API, `src/server`) |
+| Validators | Aiken | `on-chain/` | Lucas |
+| Transaction builders, deploy CLI | MeshJS | `off-chain/` | Lucas |
+| Product, architecture, decisions | Markdown | `docs/`, `spec/` | Guido |
+
+`frontend/` depends on `off-chain/` as a library (`cobro-off-chain`, `file:`
+dependency), which is how the app builds transactions; it never reads
+`on-chain/`. The public deployment record `deployments/<network>.json` (script
+address, policy id, Settings, treasury) is written by `off-chain`'s
+`settings-init` and read by the frontend server: it is part of the interface
+contract, like the blueprint.
+
+Module instructions: `on-chain/AGENTS.md`, `off-chain/AGENTS.md`,
+`frontend/AGENTS.md`. They add to this file; they do not repeat it.
+
+## How an agent works in this repo
+
+1. **Context.** Read this file, the module's `AGENTS.md`, the relevant spec
+   (`spec/`) and decisions (`docs/decisions/`). Check `git status` first and
+   never discard someone else's uncommitted work.
+2. **Plan.** State the change, the files it touches and how it will be tested.
+   If it contradicts the spec or an ADR, stop and flag it.
+3. **Implement.** Smallest change that does the job, inside one module when
+   possible.
+4. **Test.** Add or update tests next to the code. Run the module's `test`,
+   then `just test` and `just lint typecheck format-check` from the root.
+5. **Document.** Update the spec, ADR, `docs/` page or README the change makes
+   stale, in the same change.
+6. **Deliver.** Summarize what changed, what was verified (with the commands
+   run and their results) and what was not.
+
+## Code rules
+
+- TypeScript strict. No `any`, no `@ts-ignore`/`@ts-expect-error`, no lint
+  disable comments. Fix the type or the code.
+- No dead code, no commented-out code, no TODO without an owner and an issue.
+- No fake data presented as real, no mock presented as an integration. Test
+  fixtures are named and commented as fixtures.
+- Money is `bigint` in base units (lovelace) end to end; strings in JSON.
+- Nothing secret in the repo or the browser bundle: provider keys live in
+  `frontend/.env.local` / `off-chain/.env.local` (gitignored).
+- Nothing personal or banking on chain. Datums are public.
+- A payment is confirmed only from chain data or a verified provider webhook
+  (`docs/decisions/0006-confirmation-from-chain-only.md`).
+- Do not deploy to preprod or push to GitHub unless the user asks for it.
 
 ## Cardano knowledge: use cardano-dev-skills
 
@@ -93,7 +158,7 @@ Then run `/cardano-context` to persist Cardano directives into this project. (Ot
 - `suggest-tooling`, `explain-eutxo`, `explain-cip` — orientation and the eUTxO model
 - `write-validator`, `review-contract`, `optimize-validator` — for the `on-chain/` validator work (Aiken)
 - `build-transaction`, `debug-transaction` — for the `off-chain/` off-chain work (MeshJS)
-- `connect-wallet` — CIP-30 wallet integration if you add a dApp frontend
+- `connect-wallet` — CIP-30 wallet integration (used by `frontend/src/components/wallet`)
 - `setup-devnet` — local devnet / testnet setup and connection
 - `query-chain` — choosing how to read chain data (Blockfrost / Ogmios / indexers)
 
