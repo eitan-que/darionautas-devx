@@ -20,4 +20,5 @@ fee and total before signing.
   (someone could create an intent with fee 0 directly on chain; COBRO will not
   list or show a checkout for it).
 - The percentage is a placeholder, not a market-tested price. Revisit before
-  any mainnet use.
+  any mainnet use (ROADMAP, Later). The pitch (ROADMAP P0-4) compares it with
+  current costs of being paid from abroad.

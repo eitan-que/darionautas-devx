@@ -38,4 +38,5 @@ stateDiagram-v2
 ## Why lazy reconciliation
 There is no worker or queue (ADR 0002): reads of an intent (checkout, receipt,
 dashboard) reconcile it. Pages poll while `processing`. A background job would
-only be needed for notifications (e.g. email on payment), which do not exist yet.
+only be needed for notifications (e.g. email on payment), which do not exist yet
+(planned: ROADMAP P2-5).

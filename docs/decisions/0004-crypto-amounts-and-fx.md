@@ -26,3 +26,5 @@ fixed ADA amount is exactly what the validator enforces.
 - The UI says "Priced in ADA. Fiat reference prices come later."
 - **Pending (owner Guido):** pick a price source and decide between option 1
   and stablecoin links (option 4), which avoid FX risk for the freelancer.
+  Tracked as ROADMAP P1-9 (stablecoin links) and P2-7 (oracle pricing,
+  option 2).

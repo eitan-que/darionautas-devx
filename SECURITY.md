@@ -30,9 +30,13 @@ issues.
   always works, so deposits cannot be locked.
 
 ## Known gaps before any production use
-- `/api/chain` and `/api/intents` have no rate limiting.
-- `GET /api/intents?owner=` is unauthenticated and returns descriptions.
-- PGlite is single-instance; production needs managed PostgreSQL.
+- `/api/chain` and `/api/intents` have no rate limiting (planned: ROADMAP P1-1).
+- `GET /api/intents?owner=` is unauthenticated and returns descriptions
+  (planned: ROADMAP P1-4).
+- PGlite is single-instance; production needs managed PostgreSQL (planned:
+  ROADMAP P1-5).
 - A malicious chain provider could report false data; production should use a
   provider COBRO controls or cross-checks.
-- No external audit of the validator.
+- No external audit of the validator (ROADMAP, Later).
+
+See [docs/ROADMAP.md](docs/ROADMAP.md).

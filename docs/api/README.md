@@ -47,4 +47,7 @@ the future. Terms come from the chain, never from the body.
 None beyond signatures: registration is authenticated by the wallet signature;
 reads are public by intent id (a link is meant to be shared). The owner list is
 public by key hash, which is public chain data anyway; it reveals
-descriptions, so **before production** it needs a signed session.
+descriptions, so **before production** it needs a signed session (planned:
+[ROADMAP P1-4](../ROADMAP.md#p1-4-owner-sessions-for-the-dashboard)). Rate
+limits are planned as
+[ROADMAP P1-1](../ROADMAP.md#p1-1-rate-limiting).

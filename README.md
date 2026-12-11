@@ -38,13 +38,20 @@ integration**.
 | --- | --- |
 | `payment_intent` validator: create, pay, cancel, pause via contracts-library Settings | Implemented · Tested locally (51 Aiken tests) |
 | Off-chain builders (create, pay, cancel) evaluated against the real scripts | Implemented · Tested locally (offline script evaluation) |
-| Same flow on a Yaci devnet (create → pay → double pay rejected → cancel → pause) | Implemented · **Not yet run**: Yaci DevKit does not run on Windows; runs in CI (`devnet` job) on Linux |
-| Deployment to preprod (Settings + script address + policy id) | **Pending credentials** (funded preprod wallet, Demeter or Blockfrost key) |
-| Web app: landing, create link, checkout, receipt, dashboard | Implemented · built and served locally; screens checked at desktop width; wallet flow **not yet exercised with a real wallet** (needs preprod deployment) |
+| Same flow on a Yaci devnet (create → pay → double pay rejected → cancel → pause) | Implemented · **Not yet run**: Yaci DevKit does not run on Windows; runs in CI (`devnet` job) on Linux · [P0-3](docs/ROADMAP.md#p0-3-devnet-end-to-end-tests-that-actually-run) |
+| Deployment to preprod (Settings + script address + policy id) | **Pending credentials** (funded preprod wallet, Demeter or Blockfrost key) · [P0-1](docs/ROADMAP.md#p0-1-deploy-to-preprod) |
+| Web app: landing, create link, checkout, receipt, dashboard | Implemented · built and served locally; screens checked at desktop width; wallet flow **not yet exercised with a real wallet** (needs preprod deployment) · [P0-5](docs/ROADMAP.md#p0-5-end-to-end-run-with-real-wallets-on-preprod) |
 | Backend: intent registration with wallet signature, on-chain payment verification, state machine, reconciliation | Implemented · Tested locally (service tests on in-memory PostgreSQL with a fake chain) |
-| Cancel a link from the web app | Not implemented (CLI only: `just -f off-chain/Justfile cancel <id>`) |
-| Fiat (card, bank transfer) | **Pending external integration**: interface and idempotent webhook ingestion implemented and tested with a fixture provider; no real provider |
-| Fiat reference prices (USD/EUR) | Not implemented ([ADR 0004](docs/decisions/0004-crypto-amounts-and-fx.md)) |
+| Cancel a link from the web app | Not implemented (CLI only: `just -f off-chain/Justfile cancel <id>`) · [P0-2](docs/ROADMAP.md#p0-2-cancel-from-the-dashboard) |
+| Fiat (card, bank transfer) | **Pending external integration**: interface and idempotent webhook ingestion implemented and tested with a fixture provider; no real provider · [Later](docs/ROADMAP.md#later) |
+| Fiat reference prices (USD/EUR) | Not implemented ([ADR 0004](docs/decisions/0004-crypto-amounts-and-fx.md)) · stablecoin links [P1-9](docs/ROADMAP.md#p1-9-stablecoin-links), oracle pricing [P2-7](docs/ROADMAP.md#p2-7-usd-priced-links-with-an-on-chain-oracle) |
+
+## Roadmap
+
+Planned work, with an owner and an estimate per item, is in
+[docs/ROADMAP.md](docs/ROADMAP.md). Before the submission (P0): deploy to
+preprod, cancel from the dashboard, devnet tests running in CI, the pitch, and
+a full run with real wallets.
 
 ## Deployments
 
@@ -120,7 +127,7 @@ devnet/        Yaci DevKit lifecycle for integration tests
 blueprint/     CIP-57 blueprint (build output)
 deployments/   Public deployment records per network
 spec/          Protocol specification
-docs/          Product, architecture, decisions, API, integrations, design
+docs/          Product, roadmap, architecture, decisions, API, integrations, design
 ```
 
 Start with [ARCHITECTURE.md](ARCHITECTURE.md), [STACK.md](STACK.md),

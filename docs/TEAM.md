@@ -9,3 +9,5 @@
 
 Shared: `frontend/src/domain` (Jose and Eitan), root `Justfile` and CI
 (Lucas). Anyone can review anything; the owner has the final approval.
+
+Current assignments, by priority: [ROADMAP.md](ROADMAP.md#work-by-owner).

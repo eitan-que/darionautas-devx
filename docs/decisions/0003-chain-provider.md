@@ -28,4 +28,5 @@ endpoints Mesh needs plus `POST tx/submit` (≤16 KB), so it is not an open prox
 - Koios is **not supported**: its API is not Blockfrost-compatible. Supporting
   it means a second `ChainReader` and a Koios-backed provider in the browser.
 - The proxy is unauthenticated and unthrottled: anyone can spend the key's quota
-  through it. **Pending before any public deployment:** rate limiting.
+  through it. **Pending before any public deployment:** rate limiting
+  (tracked as ROADMAP P1-1).

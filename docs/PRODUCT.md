@@ -26,6 +26,19 @@ settle through licensed providers.
 - Settlement enforced by an Aiken validator; confirmation verified on chain.
 - Fiat designed but not integrated (no provider chosen).
 
+## After the MVP
+Ordered in [ROADMAP.md](ROADMAP.md). The product themes:
+- **Get paid in dollars:** stablecoin links, then links priced in USD and paid
+  in ADA at an on-chain oracle price.
+- **Trust without trusting COBRO:** a public page that shows each link's
+  on-chain terms, and a receipt token in the payer's wallet.
+- **Fit how freelancers bill:** invoice references, printable receipts, several
+  invoices paid with one signature, installments, agency accounts with shared
+  control.
+- **Reach:** sharing to chats with link previews, a hosted app, Spanish and
+  English checkout, ADA Handle names, an embeddable pay button.
+- **Fiat:** the first provider behind the existing adapter.
+
 ## Success measures (to instrument later)
 Links created, share-to-payment conversion, time from open to confirmed,
 failed payment reasons.

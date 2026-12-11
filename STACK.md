@@ -14,7 +14,7 @@ Versions are the ones pinned in this repository.
 | UI | React · Tailwind CSS · Lucide | 19.3.1 · 4.3.3 · ^1.89 | Brief; design tokens in `@theme`. | – | Free |
 | Font | Geist (via `next/font`) | – | Brief; self-hosted at build. | Inter | Free |
 | Validation | zod | ^4.6.7 | Request schemas, env validation. | valibot | Free |
-| Database | PostgreSQL via Drizzle ORM; PGlite locally | drizzle-orm ^0.45.4, drizzle-kit ^0.31.11, PGlite ^0.6.3 | ADR 0002: real Postgres dialect with no external service in dev/tests. | Prisma, SQLite | Free locally; production Postgres pending |
+| Database | PostgreSQL via Drizzle ORM; PGlite locally | drizzle-orm ^0.45.4, drizzle-kit ^0.31.11, PGlite ^0.6.3 | ADR 0002: real Postgres dialect with no external service in dev/tests. | Prisma, SQLite | Free locally; production Postgres pending ([ROADMAP P1-5](docs/ROADMAP.md#p1-5-hosted-deployment)) |
 | Chain data | Demeter or Blockfrost (Blockfrost API) | – | ADR 0003. | Koios (unsupported), Ogmios + Kupo | Free tiers exist; check limits |
 | Tests | Vitest | 3.x (frontend), 2.x (off-chain, as generated) | Fast, TypeScript native. | Jest | Free |
 | Lint / format | ESLint (eslint-config-next) · Prettier · `aiken fmt` | 10 · 3.10 | Standard. | Biome | Free |

@@ -14,6 +14,9 @@ as "not available yet". Nothing in the product simulates a fiat payment.
   same state machine as crypto. Tested with a fictional provider named
   `fixture-pay`, used only in tests.
 
+Choosing and integrating the first provider is on the roadmap
+([Later](../ROADMAP.md#later)).
+
 ## Requirements before adding a provider
 1. A provider licensed for the payer and payout corridors (e.g. card collection
    in the US/EU, payout to Argentina), chosen by Guido and Jose.

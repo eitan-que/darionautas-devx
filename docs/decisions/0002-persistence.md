@@ -29,5 +29,6 @@ queue: reconciliation is done lazily on reads (see
 ## Consequences
 - PGlite is single-process: fine for one server instance, not for horizontal
   scaling. Production needs a managed PostgreSQL and `drizzle-orm/node-postgres`
-  in `db/client.ts` (a driver swap, same schema). **Pending:** choose the host.
+  in `db/client.ts` (a driver swap, same schema). **Pending:** choose the host
+  (tracked as ROADMAP P1-5).
 - The demo database lives in `frontend/.data/` (gitignored).
