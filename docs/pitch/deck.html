@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>COBRO · Pitch</title>
+<!--
+  Source of docs/pitch/cobro-pitch.pdf. One <section> per slide, 16:9.
+  Colours are the design tokens of docs/design/README.md.
+  Every third-party fee is cited on the "Sources" slide and in README.md.
+  Render instructions: docs/pitch/README.md.
+-->
+<style>
+  :root {
+    --navy: #07152d; --navy-soft: #10264a; --brand: #2a6df5; --brand-tint: #e8f0fe;
+    --cyan: #5cc8ff; --canvas: #f4f7fc; --surface: #ffffff; --ink: #101828;
+    --muted: #667085; --line: #e4eaf2; --success: #0b7a53; --success-tint: #e6f4ee;
+    --warning: #9a5b00; --warning-tint: #fdf3e1;
+  }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9dee8; }
+  body { font-family: "Geist", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  section {
+    width: 1280px; height: 720px; margin: 24px auto; padding: 64px 80px;
+    background: var(--canvas); position: relative; overflow: hidden;
+    display: flex; flex-direction: column; break-after: page;
+  }
+  @media print { html, body { background: none; } section { margin: 0; } }
+  section.dark { background: var(--navy); color: #fff; }
+  .kicker { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); margin: 0 0 12px; }
+  .dark .kicker { color: var(--cyan); }
+  h1 { font-size: 76px; line-height: 1.02; margin: 0; letter-spacing: -0.03em; }
+  h2 { font-size: 44px; line-height: 1.1; margin: 0 0 28px; letter-spacing: -0.02em; color: var(--navy); }
+  p, li { font-size: 22px; line-height: 1.45; }
+  .muted { color: var(--muted); }
+  .dark .muted { color: #a9b6cc; }
+  .grid { display: grid; gap: 24px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px;
+          box-shadow: 0 1px 2px rgb(7 21 45 / .04), 0 4px 12px rgb(7 21 45 / .06); }
+  .card h3 { margin: 0 0 8px; font-size: 24px; color: var(--navy); }
+  .card p { margin: 0; font-size: 19px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .card .big { margin: 6px 0 10px; font-size: 42px; white-space: nowrap; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; background: var(--surface); border-radius: 16px; overflow: hidden; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: #fafbfd; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.us td { background: var(--brand-tint); font-weight: 600; }
+  sup { font-size: 12px; color: var(--brand); font-weight: 700; }
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 28px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; }
+  .dark .foot { color: #7f8ea8; }
+  .pill { display: inline-block; font-size: 15px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+  .ok { background: var(--success-tint); color: var(--success); }
+  .wait { background: var(--warning-tint); color: var(--warning); }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 56px; margin-bottom: 18px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 36px; height: 36px; border-radius: 50%;
+                      background: var(--brand); color: #fff; font-weight: 700; font-size: 18px; display: grid; place-items: center; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .9em; background: var(--brand-tint); color: var(--navy); padding: 1px 6px; border-radius: 6px; }
+  .sources li { font-size: 15px; line-height: 1.4; margin-bottom: 6px; }
+  .sources a { color: var(--brand); text-decoration: none; }
+  .logo { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 26px; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Title -->
+<section class="dark">
+  <div class="logo">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <rect width="44" height="44" rx="12" fill="#10264a"/>
+      <path d="M10 12 L30 22 M10 22 L30 22 M10 32 L30 22" stroke="#5cc8ff" stroke-width="2"/>
+      <circle cx="10" cy="12" r="3.5" fill="#5cc8ff"/><circle cx="10" cy="22" r="3.5" fill="#5cc8ff"/>
+      <circle cx="10" cy="32" r="3.5" fill="#5cc8ff"/><circle cx="31" cy="22" r="5" fill="#fff"/>
+    </svg>
+    COBRO
+  </div>
+  <div style="margin-top:auto">
+    <p class="kicker">Payment links for freelancers who bill abroad</p>
+    <h1>One link.<br>Any way to get paid.</h1>
+    <p class="muted" style="max-width:820px;margin-top:24px">The client pays from any Cardano wallet. The freelancer receives the full amount in the same transaction. Nobody in the middle holds the money.</p>
+  </div>
+  <div class="foot"><span>Independent hackathon project · not affiliated with the Cardano Foundation or IOG · preprod testnet, test ADA only</span><span>December 2026</span></div>
+</section>
+
+<!-- 2 · Problem -->
+<section>
+  <p class="kicker">Problem</p>
+  <h2>Getting paid from abroad costs a freelancer in Argentina 2–9 % of every invoice, and days of waiting.</h2>
+  <div class="grid g3" style="margin-top:8px">
+    <div class="card"><h3>Expensive</h3><p>Platform fee, then a currency conversion on the way out. On a USD 500 invoice, PayPal keeps about USD 44 before the money reaches a peso account.<sup>1,2</sup></p></div>
+    <div class="card"><h3>Fragmented</h3><p>Each client pays with what they have: card, wallet, US bank debit, wire. Each method lands the money in a different place, with different rules.</p></div>
+    <div class="card"><h3>Opaque</h3><p>Wires lose intermediary and receiving-bank fees that the sender cannot see in advance.<sup>5</sup> The freelancer learns the real amount when it arrives.</p></div>
+  </div>
+  <p class="muted" style="margin-top:auto">Persona: a designer in Buenos Aires invoicing a client in the US. Fee figures: slide 8; sources: slide 11.</p>
+</section>
+
+<!-- 3 · Product -->
+<section>
+  <p class="kicker">Product</p>
+  <h2>One link per invoice. The client picks how to pay.</h2>
+  <ol class="steps" style="max-width:1000px">
+    <li><b>Create.</b> The freelancer enters amount, description and deadline, and signs one transaction from their wallet. The link's terms are locked on chain.</li>
+    <li><b>Share.</b> <code>cobro…/pay/&lt;intent id&gt;</code> goes to the client by chat or email.</li>
+    <li><b>Pay.</b> The client sees amount, COBRO fee and total before signing. One transaction pays the freelancer and the fee, and closes the link.</li>
+    <li><b>Receipt and dashboard.</b> Both show only payments COBRO has verified on chain.</li>
+  </ol>
+  <p class="muted" style="margin-top:auto">Crypto works today on testnet. Card and bank payments are designed behind a provider adapter; no provider is integrated, and the product says so.</p>
+</section>
+
+<!-- 4 · How it works -->
+<section>
+  <p class="kicker">How it works</p>
+  <h2>The link is a smart contract, not a database row.</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Single settlement</h3><p>Each link is one UTxO holding a unique token. Paying it burns the token in the same transaction, so a second payment cannot happen.</p></div>
+    <div class="card"><h3>Immutable recipient</h3><p>The payout address is fixed when the link is created. Nobody, COBRO included, can redirect it afterwards.</p></div>
+    <div class="card"><h3>No custody</h3><p>The ADA goes from the client's wallet to the freelancer's address. COBRO never holds funds or keys.</p></div>
+    <div class="card"><h3>Confirmed from the chain</h3><p>A payment counts only when the server reads, from chain data, a transaction that pays the tagged outputs. A success page is not proof.</p></div>
+  </div>
+  <p class="muted" style="margin-top:auto">Aiken validator <code>payment_intent</code>, 51 unit tests · MeshJS transaction builders · Next.js app and API · contracts-library Settings to pause new links.</p>
+</section>
+
+<!-- 5 · Demo -->
+<section>
+  <p class="kicker">Demo flow</p>
+  <h2>Six steps, two wallets.</h2>
+  <table>
+    <thead><tr><th>Step</th><th>Who</th><th>Screen</th><th>What to show</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Freelancer</td><td><code>/new</code></td><td>Create a 150 ADA link; the wallet signs the Create transaction and the registration message.</td></tr>
+      <tr><td>2</td><td>Freelancer</td><td>Share card</td><td>Copy the link.</td></tr>
+      <tr><td>3</td><td>Client</td><td><code>/pay/&lt;id&gt;</code></td><td>Amount 150 ADA, fee 1.5 ADA, total 151.5 ADA; pay from a second wallet.</td></tr>
+      <tr><td>4</td><td>Client</td><td>Receipt</td><td>Processing, then paid, with the transaction hash and an explorer link.</td></tr>
+      <tr><td>5</td><td>Anyone</td><td><code>/pay/&lt;id&gt;</code> again</td><td>The link is closed; a second payment is impossible.</td></tr>
+      <tr><td>6</td><td>Freelancer</td><td><code>/dashboard</code></td><td>The link is paid, totals updated.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:auto"><span class="pill wait">Pending</span> The demo needs the preprod deployment (ROADMAP P0-1) and a run with real wallets (P0-5). Cancel from the dashboard is P0-2.</p>
+</section>
+
+<!-- 6 · Business model -->
+<section>
+  <p class="kicker">Business model</p>
+  <h2>1 % per settled payment, paid by the client.</h2>
+  <div class="grid g2" style="align-items:start">
+    <div>
+      <p style="margin-top:0">Fee = max(1 % of the amount, 1.5 ADA), added on top. The freelancer receives exactly what they invoiced. The client sees the fee before signing.</p>
+      <p>The 1.5 ADA floor is the minimum the fee output needs on chain. It makes links below 150 ADA cost more than 1 %.</p>
+      <p class="muted">Revenue only when money moves; no subscription, no custody. Costs today: a chain data provider (free tiers exist) and hosting. The 1 % is provisional (ADR 0005) and is reviewed before any mainnet use.</p>
+    </div>
+    <table>
+      <thead><tr><th class="r">Invoice</th><th class="r">COBRO fee</th><th class="r">Effective</th><th class="r">Freelancer gets</th></tr></thead>
+      <tbody class="num">
+        <tr><td class="r">50 ADA</td><td class="r">1.5 ADA</td><td class="r">3.0 %</td><td class="r">50 ADA</td></tr>
+        <tr><td class="r">150 ADA</td><td class="r">1.5 ADA</td><td class="r">1.0 %</td><td class="r">150 ADA</td></tr>
+        <tr><td class="r">500 ADA</td><td class="r">5 ADA</td><td class="r">1.0 %</td><td class="r">500 ADA</td></tr>
+        <tr><td class="r">2,000 ADA</td><td class="r">20 ADA</td><td class="r">1.0 %</td><td class="r">2,000 ADA</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" style="margin-top:auto">Computed with <code>frontend/src/domain/fees.ts</code>. The client also pays the Cardano network fee: about 0.16–0.20 ADA for a simple transfer;<sup>6</sup> COBRO's Pay transaction runs a script and costs more, still to be measured on preprod.</p>
+</section>
+
+<!-- 7 · Who pays what -->
+<section>
+  <p class="kicker">Who pays</p>
+  <h2>Today the freelancer pays. With COBRO, the client sees the cost upfront.</h2>
+  <div class="grid g3">
+    <div class="card"><p class="muted">PayPal</p><p class="big num">−8.8 %</p><p>deducted from the freelancer: commercial receiving fee plus conversion to pesos.<sup>1,2</sup></p></div>
+    <div class="card"><p class="muted">Payoneer, client pays by card</p><p class="big num">−5.2 to 7.9 %</p><p>deducted from the freelancer: card receiving fee plus withdrawal to a peso account.<sup>3</sup></p></div>
+    <div class="card"><p class="muted">COBRO</p><p class="big num">+1 %</p><p>added for the client, shown before signing. The freelancer receives 100 % of the invoice.</p></div>
+  </div>
+  <p class="muted" style="margin-top:auto">Percentages of a USD 500 invoice; details and the other routes on the next slide.</p>
+</section>
+
+<!-- 8 · Comparison -->
+<section>
+  <p class="kicker">What it costs today</p>
+  <h2 style="font-size:38px">A USD 500 invoice from a US client to a freelancer in Argentina</h2>
+  <table>
+    <thead><tr><th>Route</th><th>Receive</th><th>Cash out</th><th class="r">Cost</th><th>Paid by</th></tr></thead>
+    <tbody>
+      <tr><td>PayPal, commercial payment<sup>1,2</sup></td><td>5.40 % + USD 0.30 = USD 27.30</td><td>3.5 % conversion of the balance = USD 16.54, plus a bank-withdrawal fee</td><td class="r">≥ USD 43.84<br>8.8 %</td><td>Freelancer</td></tr>
+      <tr><td>Payoneer, client pays by card<sup>3</sup></td><td>3.99 % + USD 0.49 = USD 20.44</td><td>1.2–4 % to a peso account = USD 5.75–19.18</td><td class="r">USD 26.19–39.62<br>5.2–7.9 %</td><td>Freelancer</td></tr>
+      <tr><td>Payoneer, US client pays by ACH<sup>3</sup></td><td>1 % = USD 5.00</td><td>1.2–4 % to a peso account = USD 5.94–19.80</td><td class="r">USD 10.94–24.80<br>2.2–5.0 %</td><td>Freelancer</td></tr>
+      <tr><td>International wire from Chase<sup>4,5</sup></td><td>USD 40 online, USD 50 with a banker</td><td>Intermediary and receiving-bank fees, not known in advance</td><td class="r">≥ USD 40<br>8 %</td><td>Client, then freelancer</td></tr>
+      <tr class="us"><td>COBRO, ADA link</td><td>1 % (min 1.5 ADA) + network fee</td><td>Not included: selling ADA at an exchange</td><td class="r">1 % + network fee</td><td>Client</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:16px;margin-top:16px">COBRO links are priced in ADA, so the freelancer carries ADA price risk until they sell, and pays the exchange's fee to reach pesos. Stablecoin links (ROADMAP P1-9) remove the price risk; they are not built yet.</p>
+</section>
+
+<!-- 9 · Status -->
+<section>
+  <p class="kicker">Where we are</p>
+  <h2>Honest status, December 2026.</h2>
+  <table>
+    <tbody>
+      <tr><td>Validator: create, pay, cancel, pause</td><td><span class="pill ok">Tested locally</span> 51 Aiken tests</td></tr>
+      <tr><td>Transaction builders against the real scripts</td><td><span class="pill ok">Tested locally</span> offline script evaluation</td></tr>
+      <tr><td>Web app and API: create, checkout, receipt, dashboard</td><td><span class="pill ok">Implemented</span> not yet run with a real wallet</td></tr>
+      <tr><td>Devnet end-to-end (create → pay → double pay rejected → cancel → pause)</td><td><span class="pill wait">Not yet run</span> CI job ready (P0-3)</td></tr>
+      <tr><td>Preprod deployment</td><td><span class="pill wait">Pending credentials</span> (P0-1)</td></tr>
+      <tr><td>Card and bank payments</td><td><span class="pill wait">Pending external integration</span> adapter and webhook ingestion tested; no provider</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 · Roadmap and team -->
+<section>
+  <p class="kicker">Next</p>
+  <h2>Get paid in dollars, trust without trusting COBRO.</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Roadmap</h3>
+      <p>Stablecoin links, so invoices are in dollars (P1-9).<br>Public page with each link's on-chain terms (P1-7).<br>Printable receipt and invoice reference (P1-3, P1-2).<br>Hosted app with owner sessions (P1-4, P1-5).<br>First fiat provider behind the existing adapter (Later).</p></div>
+    <div class="card"><h3>Team</h3>
+      <p><b>Guido</b> · product and architecture<br><b>Eitan</b> · frontend<br><b>Lucas</b> · smart contracts<br><b>Jose</b> · backend and integrations</p></div>
+  </div>
+  <p class="muted" style="margin-top:auto">Full plan with owners and estimates: <code>docs/ROADMAP.md</code>.</p>
+</section>
+
+<!-- 11 · Sources -->
+<section>
+  <p class="kicker">Sources</p>
+  <h2 style="font-size:36px">Every third-party figure, with its source and date.</h2>
+  <ol class="sources">
+    <li>PayPal Argentina, “Comisiones de PayPal para vendedores”: receiving commercial transactions, Argentina tier 5.40 % + fixed fee; fixed fee USD 0.30. <a href="https://www.paypal.com/ar/business/paypal-business-fees">paypal.com/ar/business/paypal-business-fees</a> · accessed 2026-12-11.</li>
+    <li>PayPal Argentina, “Comisiones para consumidores”: 3.5 % to convert a received balance; withdrawals only to a peso account in the holder's name, with a transfer fee. <a href="https://www.paypal.com/ar/digital-wallet/paypal-consumer-fees">paypal.com/ar/digital-wallet/paypal-consumer-fees</a>, <a href="https://www.paypal.com/ar/cshelp/article/%C2%BFc%C3%B3mo-puedo-retirar-fondos-de-paypal-a-mi-cuenta-bancaria-help394">help article 394</a> · accessed 2026-12-11.</li>
+    <li>Payoneer, “Pricing”: from a payer's credit card up to 3.99 % + USD 0.49; ACH bank debit (US only) 1 %; withdrawal with currency conversion 1.2–4 %. <a href="https://www.payoneer.com/pricing/">payoneer.com/pricing</a> · accessed 2026-12-11.</li>
+    <li>Chase, “Additional Banking Services and Fees for Personal Accounts”: international wire in USD, USD 40 online, USD 50 with a banker. <a href="https://www.chase.com/content/dam/chase-ux/documents/personal/checking/ABSF-en.pdf">chase.com … ABSF-en.pdf</a> · accessed 2026-12-11.</li>
+    <li>Same Chase schedule: other financial institutions may deduct their own fees from the wire amount.</li>
+    <li>Cardano, “Fees and transaction model” and developer docs: min fee = 44 lovelace/byte + 155,381 lovelace; simple transfer about 0.16–0.20 ADA. <a href="https://cardano.org/fees-and-transactions/">cardano.org/fees-and-transactions</a>, <a href="https://developers.cardano.org/docs/developers/curriculum/fundamentals/core-concepts/fees/">developers.cardano.org … /fees</a> · accessed 2026-12-11.</li>
+  </ol>
+  <p class="muted" style="font-size:15px;margin-top:auto">Fees change and vary by country, volume and account. Figures as published on the dates above; see <code>docs/pitch/README.md</code> for how each was obtained. Worked example amounts are illustrative, not a quote.</p>
+</section>
+
+</body>
+</html>

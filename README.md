@@ -44,6 +44,7 @@ integration**.
 | Backend: intent registration with wallet signature, on-chain payment verification, state machine, reconciliation | Implemented · Tested locally (service tests on in-memory PostgreSQL with a fake chain) |
 | Cancel a link from the web app | Not implemented (CLI only: `just -f off-chain/Justfile cancel <id>`) · [P0-2](docs/ROADMAP.md#p0-2-cancel-from-the-dashboard) |
 | Fiat (card, bank transfer) | **Pending external integration**: interface and idempotent webhook ingestion implemented and tested with a fixture provider; no real provider · [Later](docs/ROADMAP.md#later) |
+| Pitch and business model ([docs/pitch](docs/pitch/README.md)) | **Draft**: deck and PDF done; third-party fees cited with source and date, still to be confirmed on the live pages · [P0-4](docs/ROADMAP.md#p0-4-pitch-and-business-model) |
 | Fiat reference prices (USD/EUR) | Not implemented ([ADR 0004](docs/decisions/0004-crypto-amounts-and-fx.md)) · stablecoin links [P1-9](docs/ROADMAP.md#p1-9-stablecoin-links), oracle pricing [P2-7](docs/ROADMAP.md#p2-7-usd-priced-links-with-an-on-chain-oracle) |
 
 ## Roadmap

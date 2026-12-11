@@ -56,6 +56,10 @@ demo flow and business model: COBRO's fee
 from abroad today (PayPal, card processors, international wire transfers).
 **Done when** every third-party fee quoted cites its public source and date.
 
+**Status:** draft in [`docs/pitch/`](pitch/README.md). Remaining: confirm
+each fee on its live page and add COBRO's measured Pay transaction fee once
+P0-1 is done.
+
 ### P0-5 End-to-end run with real wallets on preprod
 Two real browser wallets (Eternl and Lace) running the full flow: create,
 share, pay, receipt, attempted double payment rejected, cancel. Fix what
