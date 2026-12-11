@@ -143,7 +143,9 @@ stablecoin links: the owner chooses ADA or the stablecoin at creation. Use
 USDM if a usable preprod deployment exists; otherwise mint a test token
 labelled **tUSD (test token, no value)** everywhere it appears. Guido writes
 the ADR that resolves option 4 of
-[ADR 0004](decisions/0004-crypto-amounts-and-fx.md).
+[ADR 0004](decisions/0004-crypto-amounts-and-fx.md): proposed as
+[ADR 0008](decisions/0008-stablecoin-links.md) (tUSD on preprod, USDM on
+mainnet), with the work split by owner.
 
 ### P1-10 Pay several links in one transaction
 Settle several intents with one signature. Outputs are tagged with each
@@ -233,7 +235,7 @@ edited.
 | Decision | For | Owner | Supersedes or resolves |
 | --- | --- | --- | --- |
 | Production host and database | P1-5 | Jose | Pending item of ADR 0002 |
-| Stablecoin links: which token on preprod and mainnet | P1-9 | Guido | Option 4 of ADR 0004 |
+| Stablecoin links: which token on preprod and mainnet | P1-9 | Guido | Option 4 of ADR 0004 · [ADR 0008](decisions/0008-stablecoin-links.md), proposed |
 | CIP-68 receipt token | P1-11 | Guido, Lucas | Spec invariant 1 (single settlement) |
 | Reclaim of expired links | P2-3 | Lucas | Spec known limitation (expiry) |
 | Native script owners | P2-4 | Lucas | Spec actors (owner credential) |
