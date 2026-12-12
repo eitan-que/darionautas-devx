@@ -156,7 +156,7 @@ updates this spec, and where noted an ADR, before the validator changes.
 | Item | Change to this protocol |
 | --- | --- |
 | P1-10 Pay several links in one transaction | None expected: invariant 4 already allows it. To be proven with tests. |
-| P1-11 CIP-68 receipt token | Pay mints a receipt for the payer; affects invariant 1 and the Pay transaction. ADR. |
+| P1-11 CIP-68 receipt token | None to this validator: a separate `payment_receipt` script mints an optional receipt in the Pay transaction ([`payment-receipt.md`](payment-receipt.md), ADR 0009, proposed). Invariant 1 unchanged. |
 | P2-3 Reclaim expired links | New spend path after `deadline` that returns the deposit to the owner. |
 | P2-4 Native script owners | Owner as a native script credential; Cancel authorization to be verified. |
 | P2-7 USD-priced links with an oracle | Amount in USD, ADA required from an oracle price; affects invariants 3 and 6. ADR. |

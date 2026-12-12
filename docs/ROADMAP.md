@@ -161,6 +161,12 @@ reference token lives, who pays its minimum ADA, and how this interacts with
 the burn that guarantees single settlement (invariant 1). Receipt metadata
 holds only public data already in the datum.
 
+**Status:** designed in [ADR 0009](decisions/0009-cip68-receipt-token.md)
+and [`spec/payment-receipt.md`](../spec/payment-receipt.md), proposed. A
+separate `payment_receipt` script mints the receipt only in a Pay
+transaction, so `payment_intent` and its invariants do not change and no
+redeploy of intents is needed.
+
 ## P2 · Differentiators
 
 | # | Item | Owner | Effort | Depends on |
@@ -236,7 +242,7 @@ edited.
 | --- | --- | --- | --- |
 | Production host and database | P1-5 | Jose | Pending item of ADR 0002 |
 | Stablecoin links: which token on preprod and mainnet | P1-9 | Guido | Option 4 of ADR 0004 · [ADR 0008](decisions/0008-stablecoin-links.md), proposed |
-| CIP-68 receipt token | P1-11 | Guido, Lucas | Spec invariant 1 (single settlement) |
+| CIP-68 receipt token | P1-11 | Guido, Lucas | Spec invariant 1 (single settlement) · [ADR 0009](decisions/0009-cip68-receipt-token.md), proposed: invariant unchanged |
 | Reclaim of expired links | P2-3 | Lucas | Spec known limitation (expiry) |
 | Native script owners | P2-4 | Lucas | Spec actors (owner credential) |
 | USD-priced links with an oracle | P2-7 | Guido, Lucas | ADR 0004, spec invariants 3 and 6 |

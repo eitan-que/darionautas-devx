@@ -14,3 +14,4 @@ editing history.
 | [0006](0006-confirmation-from-chain-only.md) | Payments are confirmed from the chain or signed webhooks only | Accepted |
 | [0007](0007-nextjs-monolith.md) | Next.js app is both frontend and backend | Accepted |
 | [0008](0008-stablecoin-links.md) | Stablecoin links: USDM on mainnet, a labelled test token on preprod | Proposed |
+| [0009](0009-cip68-receipt-token.md) | CIP-68 receipt token, minted by a separate script in the Pay transaction | Proposed |

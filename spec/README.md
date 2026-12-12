@@ -23,3 +23,5 @@ against: if the code and the spec disagree, one of them is wrong.
 
 - [`payment-intent.md`](payment-intent.md): COBRO crypto Payment Intents, the
   `payment_intent` validator and its transactions.
+- [`payment-receipt.md`](payment-receipt.md): optional CIP-68 receipt token
+  minted in the Pay transaction (proposed, not implemented).
